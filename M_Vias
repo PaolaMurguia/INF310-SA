@@ -1,0 +1,156 @@
+class NodoMVias:
+    """
+    Clase que representa un nodo en un árbol M-vías.
+
+    Atributos:
+        orden (int): número máximo de hijos que puede tener el nodo.
+        claves (list): lista de valores almacenados en el nodo.
+        hijos (list): lista de referencias a los hijos del nodo.
+    """
+
+    def __init__(self, orden):
+        """
+        Constructor del nodo.
+
+        Args:
+            orden (int): orden del árbol (máximo número de hijos).
+        """
+        self.orden = orden
+        self.claves = []  # Lista donde se almacenan los datos del nodo
+        self.hijos = [None] * orden  # Lista de hijos (inicialmente vacíos)
+
+    def es_hoja(self):
+        """
+        Verifica si el nodo es hoja (no tiene hijos).
+
+        Returns:
+            bool: True si es hoja, False si tiene al menos un hijo.
+        """
+        return all(hijo is None for hijo in self.hijos)
+
+
+class ArbolMVias:
+    """
+    Clase que representa el Árbol M-vías (ADT).
+
+    Atributos:
+        raiz (NodoMVias): nodo raíz del árbol.
+        orden (int): orden del árbol.
+    """
+
+    def __init__(self, orden):
+        """
+        Constructor del árbol.
+
+        Args:
+            orden (int): número máximo de hijos por nodo.
+        """
+        self.raiz = None  # Inicialmente el árbol está vacío
+        self.orden = orden
+
+    def buscar(self, nodo, dato):
+        """
+        Busca un dato dentro del árbol.
+
+        Args:
+            nodo (NodoMVias): nodo actual desde donde se busca.
+            dato (int): valor a buscar.
+
+        Returns:
+            bool: True si el dato existe, False en caso contrario.
+        """
+        # Si el nodo es nulo, el dato no existe
+        if nodo is None:
+            return False
+
+        i = 0
+
+        # Buscar la posición donde podría estar el dato
+        while i < len(nodo.claves) and dato > nodo.claves[i]:
+            i += 1
+
+        # Si encontramos el dato en las claves del nodo
+        if i < len(nodo.claves) and nodo.claves[i] == dato:
+            return True
+
+        # Continuamos la búsqueda en el hijo correspondiente
+        return self.buscar(nodo.hijos[i], dato)
+
+    def insertar(self, dato):
+        """
+        Inserta un dato en el árbol.
+
+        Args:
+            dato (int): valor a insertar.
+        """
+        # Si el árbol está vacío, crear la raíz
+        if self.raiz is None:
+            self.raiz = NodoMVias(self.orden)
+            self.raiz.claves.append(dato)
+        else:
+            self._insertar(self.raiz, dato)
+
+    def _insertar(self, nodo, dato):
+        """
+        Método auxiliar para insertar un dato recursivamente.
+
+        Args:
+            nodo (NodoMVias): nodo actual.
+            dato (int): valor a insertar.
+        """
+        # Caso 1: el nodo es hoja
+        if nodo.es_hoja():
+            nodo.claves.append(dato)  # Insertar el dato
+            nodo.claves.sort()  # Mantener ordenadas las claves
+        else:
+            i = 0
+
+            # Determinar en qué hijo debe insertarse el dato
+            while i < len(nodo.claves) and dato > nodo.claves[i]:
+                i += 1
+
+            # Si el hijo no existe, lo creamos
+            if nodo.hijos[i] is None:
+                nodo.hijos[i] = NodoMVias(self.orden)
+                nodo.hijos[i].claves.append(dato)
+            else:
+                # Si existe, seguimos bajando recursivamente
+                self._insertar(nodo.hijos[i], dato)
+
+    def inorden(self, nodo):
+        """
+        Realiza un recorrido inorden del árbol.
+
+        Args:
+            nodo (NodoMVias): nodo actual.
+        """
+        if nodo is None:
+            return
+
+        # Recorrer hijos y claves en orden
+        for i in range(len(nodo.claves)):
+            self.inorden(nodo.hijos[i])  # Visitar hijo izquierdo
+            print(nodo.claves[i], end=" ")  # Mostrar clave
+
+        # Visitar el último hijo
+        self.inorden(nodo.hijos[len(nodo.claves)])
+
+
+if __name__ == "__main__":
+    # Crear un árbol de orden 3 (máximo 3 hijos por nodo)
+    arbol = ArbolMVias(3)
+
+    # Lista de datos a insertar
+    datos = [50, 20, 70, 10, 30, 60, 80]
+
+    # Insertar datos en el árbol
+    for dato in datos:
+        arbol.insertar(dato)
+
+    # Mostrar recorrido inorden (debe salir ordenado)
+    print("Recorrido inorden:")
+    arbol.inorden(arbol.raiz)
+
+    # Pruebas de búsqueda
+    print("\nBuscar 30:", arbol.buscar(arbol.raiz, 30))
+    print("Buscar 100:", arbol.buscar(arbol.raiz, 100))
